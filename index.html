@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Live Chat Test</title>
+  <style>
+    body {font-family: sans-serif; padding: 20px; background: #f4f4f4;}
+    #log {height: 400px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; background: white; margin: 10px 0; border-radius: 8px;}
+    input, button {padding: 8px; margin: 5px 0; border-radius: 6px;}
+    button {background: #28a745; color: white; border: none; cursor: pointer;}
+    .msg {margin: 4px 0; padding: 6px; border-radius: 6px; background: #e9ecef;}
+  </style>
+</head>
+<body>
+  <h2>Live Chat (Railway)</h2>
+  <label>Name: <input id="user" value="User" style="width:120px;"></label><br>
+  <input id="msg" placeholder="Type and press Enter" style="width:280px;">
+  <div id="log"></div>
+
+  <script>
+    const ws = new WebSocket(`wss://${location.host}/ws`);
+    const log = document.getElementById('log');
+
+    ws.onmessage = e => {
+      const d = JSON.parse(e.data);
+      const time = new Date(d.time).toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.innerHTML = `<small>${time}</small> <strong>${d.user}:</strong> ${d.text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    };
+
+    document.getElementById('msg').addEventListener('keypress', e => {
+      if (e.key === 'Enter') {
+        const text = e.target.value.trim();
+        const user = document.getElementById('user').value.trim() || 'Guest';
+        if (text) {
+          ws.send(JSON.stringify({ user, text }));
+          e.target.value = '';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
