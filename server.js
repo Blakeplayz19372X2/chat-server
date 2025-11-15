@@ -55,3 +55,9 @@ server.listen(PORT, () => {
   console.log(`Chat server LIVE on port ${PORT}`);
   console.log(`WebSocket: wss://your-app.up.railway.app/ws`);
 });
+// Add at bottom of server.js (after server.listen)
+setInterval(async () => {
+  try {
+    await fetch(`http://localhost:${PORT}/`);  // Self-ping root
+  } catch (e) { console.log('Self-ping failed:', e); }
+}, 600000);  // 10 min
